@@ -593,10 +593,16 @@ const printReceipt = (history) => {
         const qty = num(item.quantity || 0);
         const { unitPrice, finalLineTotal } = computeEffectivePrice(item);
 
+        const lineDiscount = unitPrice * qty - finalLineTotal;
+        const lineDiscountHtml = lineDiscount > 0.005
+          ? `<div style="font-size:9px;">Disc: -${lineDiscount.toFixed(2)} (${Number((lineDiscount / (unitPrice * qty) * 100).toFixed(2))}%)</div>`
+          : "";
+
         return `
           <tr>
             <td>
               ${name}${item.include_custom ? ' %' : ''}
+              ${lineDiscountHtml}
             </td>
             <td style="text-align:right;">${unitPrice.toFixed(2)}</td>
             <td style="text-align:center;">${qty}</td>
@@ -692,7 +698,7 @@ body {
     <!-- TOTALS -->
     <div class="totals">
       ${subTotalFromSales ? `<div class="totals-row"><span>Sub Total</span><span>${subTotalFromSales.toFixed(2)}</span></div>` : ""}
-      ${subTotalFromSales - finalTotal > 0.005 ? `<div class="totals-row"><span>Discount</span><span>-${(subTotalFromSales - finalTotal).toFixed(2)}</span></div>` : ""}
+      ${subTotalFromSales - finalTotal > 0.005 ? `<div class="totals-row"><span>Total Discount</span><span>-${(subTotalFromSales - finalTotal).toFixed(2)}</span></div>` : ""}
       ${customEligibleSubtotal ? `<div class="totals-row"><span>Custom Sub Total</span><span>${customEligibleSubtotal.toFixed(2)}</span></div>` : ""}
       ${customDiscountAmount ? `<div class="totals-row"><span>Custom Discount</span><span>-${customDiscountAmount.toFixed(2)} ${history.custom_discount_type === "percent" ? `(${(customDiscountAmount/customEligibleSubtotal*100).toFixed(0)}%)` : ""}</span></div>` : ""}
       ${finalTotal ? `<div class="totals-row bold"><span>Total</span><span>${finalTotal.toFixed(2)}</span></div>` : ""}
