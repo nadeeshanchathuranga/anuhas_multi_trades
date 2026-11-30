@@ -220,10 +220,16 @@ const handlePrintReceipt = () => {
           finalLineTotal = Math.max(0, finalLineTotal - itemDiscountAmount);
         }
 
+        const lineDiscount = unitPrice * qty - finalLineTotal;
+        const lineDiscountHtml = lineDiscount > 0.005
+          ? `<div style="font-size:9px;">Disc: -${lineDiscount.toFixed(2)} (${Number((lineDiscount / (unitPrice * qty) * 100).toFixed(2))}%)</div>`
+          : "";
+
         return `
           <tr>
             <td>
               ${product.name}${product.include_custom ? ' %' : ''}
+              ${lineDiscountHtml}
             </td>
             <td style="text-align:right;">${unitPrice.toFixed(2)}</td>
             <td style="text-align:center;">${qty}</td>
@@ -339,7 +345,7 @@ body {
       }
       ${
         subTotalFromParent - effectiveTotal > 0.005
-          ? `<div class="totals-row"><span>Discount</span><span>-${(subTotalFromParent - effectiveTotal).toFixed(2)}</span></div>`
+          ? `<div class="totals-row"><span>Total Discount</span><span>-${(subTotalFromParent - effectiveTotal).toFixed(2)}</span></div>`
           : ""
       }
       ${
